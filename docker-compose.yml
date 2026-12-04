@@ -19,7 +19,7 @@ services:
     depends_on:
       - otel-collector
   inspector:
-    image: ghcr.io/modelcontextprotocol/inspector:2.15.0
+    image: ghcr.io/modelcontextprotocol/inspector:2.17.0
     command: ["--web", "--transport", "http", "--server-url", "http://api:7320/mcp"]
     environment:
       # The Inspector only accepts calls from the origin it listens on, so it listens on the same port inside and out.
@@ -31,7 +31,7 @@ services:
     depends_on:
       - api
   otel-collector:
-    image: otel/opentelemetry-collector:0.165.0
+    image: otel/opentelemetry-collector:0.166.0
     volumes:
       - ./otel-collector.yaml:/etc/otelcol/config.yaml:ro
     ports:
@@ -52,7 +52,7 @@ services:
   #if (!includeAuth)
   # Optional chat over the MCP server: docker compose --profile demo up -d --build. Prompts go to Kilo, a third party.
   chat:
-    image: ghcr.io/open-webui/open-webui:v0.13.3
+    image: ghcr.io/open-webui/open-webui:v0.13.5
     profiles:
       - demo
     ports:
