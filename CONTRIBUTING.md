@@ -9,6 +9,7 @@ This is a [Lean Mean Clean Apps](https://leanmeanclean.dev/) project, built and 
 - Be kind. The [code of conduct](CODE_OF_CONDUCT.md) says how.
 - Search the [existing issues](https://github.com/LeanMeanCleanApps/CleanModelContextProtocol/issues) first. Someone may have beaten you to it.
 - For anything larger than a small fix, open an issue first, so we can agree on the approach before you spend an evening on it.
+- The feature list is full. The server already shows tools, resources, prompts and completions, so a new protocol feature only goes in if something else comes out.
 - Report security vulnerabilities privately, as described in the [security policy](SECURITY.md), not in a public issue.
 
 ## One template in a family of five
