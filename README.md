@@ -89,7 +89,7 @@ Curl is a fine way to prove it works and a terrible way to spend an afternoon. O
 
 For a chat over the same tools, `docker compose --profile demo up -d --build` adds [Open WebUI](https://github.com/open-webui/open-webui) at <http://localhost:7326>. It's optional and online only, and your prompts go to Kilo's free gateway, a third party. [Run it](docs/RUN.md#chat-demo) has the details.
 
-There are six tools shaped around jobs rather than tables: `movies_search`, `movies_get`, `authors_search`, `reviews_list`, `reviews_write` and `reviews_delete`. Each has a description written for agents and hints that say what's read-only and what's destructive. Lists come back ten at a time, with a `totalCount` and a `nextOffset` when there's more to come, so an agent doesn't drown in its own context window. There are resources for every movie, author and review, and prompts for jobs like comparing two movies. Its logs, traces and metrics land in the [Aspire dashboard](https://learn.microsoft.com/dotnet/aspire/fundamentals/dashboard/standalone) at <http://localhost:7322>.
+There are six tools shaped around jobs rather than tables: `movies_search`, `movies_get`, `authors_search`, `reviews_list`, `reviews_write` and `reviews_delete`. Each has a description written for agents and hints that say what's read-only and what's destructive. Lists come back ten at a time, with a `totalCount` and a `nextOffset` when there's more to come, so an agent doesn't drown in its own context window. There are resources for every movie, author and review, prompts for jobs like comparing two movies, and completions that suggest titles, names and ids as you fill either in. Its logs, traces and metrics land in the [Aspire dashboard](https://learn.microsoft.com/dotnet/aspire/fundamentals/dashboard/standalone) at <http://localhost:7322>.
 
 No Docker? `dotnet run --project src/Presentation` works too. Every other way to run it, from plain `docker run` to stamping a version into the image, is in [docs/RUN.md](docs/RUN.md).
 
@@ -99,7 +99,7 @@ The server is open unless you ask for authentication. Create the solution with `
 
 Three layers, loosely based on Clean Architecture. Fewer layers than an onion, more than a sandwich.
 
-- **Presentation** is the MCP server, stateless Streamable HTTP at `/mcp`. Its tools, resources and prompts send each request through [Mediator](https://github.com/martinothamar/Mediator), and Application errors become tool errors that tell the agent how to recover.
+- **Presentation** is the MCP server, stateless Streamable HTTP at `/mcp`. Its tools, resources, prompts and completions send each request through [Mediator](https://github.com/martinothamar/Mediator), and Application errors become tool errors that tell the agent how to recover.
 - **Application** owns the rules. Commands and queries are validated by [FluentValidation](https://github.com/FluentValidation/FluentValidation) and mapped by [Mapperly](https://mapperly.riok.app).
 - **Infrastructure** owns the data, with [Entity Framework Core](https://learn.microsoft.com/ef/core) on SQLite. Everything in it is `internal`, so Presentation can wire it up but can't move in.
 
