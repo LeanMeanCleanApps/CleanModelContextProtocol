@@ -7,7 +7,7 @@ services:
         VERSION_PREFIX: 1.0.0.0
         VERSION_SUFFIX: docker
     ports:
-      - "7320:7320"
+      - "127.0.0.1:7320:7320"
     environment:
       DOTNET_ENVIRONMENT: docker
       OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317
@@ -35,8 +35,8 @@ services:
     volumes:
       - ./otel-collector.yaml:/etc/otelcol/config.yaml:ro
     ports:
-      - "7323:4317"
-      - "7324:4318"
+      - "127.0.0.1:7323:4317"
+      - "127.0.0.1:7324:4318"
     networks:
       - cleanmodelcontextprotocol_network
     depends_on:
@@ -44,7 +44,7 @@ services:
   aspire-dashboard:
     image: mcr.microsoft.com/dotnet/aspire-dashboard:13.6.5
     ports:
-      - "7322:18888"
+      - "127.0.0.1:7322:18888"
     environment:
       ASPIRE_DASHBOARD_UNSECURED_ALLOW_ANONYMOUS: "true"
     networks:
