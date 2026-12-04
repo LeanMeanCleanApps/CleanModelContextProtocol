@@ -9,6 +9,7 @@ using Microsoft.Extensions.Hosting;
 #if includeAuth
 using Presentation.Authentication;
 #endif
+using Presentation.Security;
 using Serilog;
 
 [ExcludeFromCodeCoverage]
@@ -23,6 +24,8 @@ public static class WebApplicationExtensions
         #endregion Database
 
         #region Security
+
+        _ = app.UseSecurityHeaders();
 
         // HSTS tells browsers to only use HTTPS from then on, so it's left off for local runs.
         if (!app.Environment.IsDevelopment() && !app.Environment.IsEnvironment("local"))
