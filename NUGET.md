@@ -54,7 +54,7 @@ The server is open unless you create it with `--include-auth --authority` (and u
 
 ## What's inside
 
-- **Presentation**: the MCP server, with six task-shaped tools, resources and prompts over stateless Streamable HTTP
+- **Presentation**: the MCP server, with six task-shaped tools, resources, prompts and completions over stateless Streamable HTTP
 - **Application**: commands and queries through [Mediator](https://github.com/martinothamar/Mediator), validated by [FluentValidation](https://github.com/FluentValidation/FluentValidation) and mapped by [Mapperly](https://mapperly.riok.app)
 - **Infrastructure**: [Entity Framework Core](https://learn.microsoft.com/ef/core) on SQLite, with optional sample data
 - **Tests**: [xUnit](https://xunit.net), [Shouldly](https://github.com/shouldly/shouldly) and [NSubstitute](https://github.com/nsubstitute/NSubstitute), each on its own throwaway database
