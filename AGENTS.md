@@ -16,8 +16,10 @@ Start with [Jacques](.agents/agents/jacques.md), our sous-chef and the persona e
 | `tests/Presentation.Tests.Unit` | Tool, result mapper and error filter tests. |
 | `tests/Presentation.Tests.Integration` | A real MCP client talking to the server through `WebApplicationFactory`. |
 | `.agents/skills` | How we do each kind of change, one skill per folder. |
+<!--#if (false) -->
 
 Application and Infrastructure, and their tests, are identical in the five Lean Mean Clean Apps templates. Only Presentation differs.
+<!--#endif -->
 
 ## Commands
 
@@ -98,6 +100,7 @@ These are for this MCP server's presentation layer. The other templates have the
 | `json-serialization` | Add a result model or change how JSON looks |
 | `presentation-integration-tests` | Write a test that talks to the server through an MCP client |
 | `mcp-inspector` | Try the server by hand as a client sees it |
+<!--#if (false) -->
 
 These are for working on the template repository itself, and they aren't included in solutions created with `dotnet new`:
 
@@ -110,6 +113,7 @@ These are for working on the template repository itself, and they aren't include
 | `template-authoring` | Change `.template.config/` or the package |
 | `family-sync` | Carry a shared change to all five templates |
 | `releases` | Work with the monthly release |
+<!--#endif -->
 
 ## Done means
 
