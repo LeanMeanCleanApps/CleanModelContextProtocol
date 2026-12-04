@@ -27,6 +27,9 @@ public static class WebApplicationExtensions
 
         _ = app.UseSecurityHeaders();
 
+        // Browsers send an Origin; the MCP spec asks servers to refuse ones they don't expect.
+        _ = app.UseOriginCheck("/mcp", app.Configuration);
+
         // HSTS tells browsers to only use HTTPS from then on, so it's left off for local runs.
         if (!app.Environment.IsDevelopment() && !app.Environment.IsEnvironment("local"))
         {
