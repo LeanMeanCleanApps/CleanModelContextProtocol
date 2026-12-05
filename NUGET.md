@@ -51,7 +51,7 @@ dotnet test
 
 Then open the [MCP Inspector](https://github.com/modelcontextprotocol/inspector) at <http://localhost:7325>. It's already pointed at the server at <http://localhost:7320/mcp>, so flip the switch to connect and open **Tools**.
 
-The server is open unless you create it with `--include-auth --authority` (and usually `--audience`), and then `/mcp` asks for a bearer token and publishes protected resource metadata so clients can sign in. Leave `--include-auth` out and there's no auth code at all.
+On your machine the server is open unless you create it with `--include-auth --authority` (and usually `--audience`), and then `/mcp` asks for a bearer token and publishes protected resource metadata so clients can sign in. Leave `--include-auth` out and there's no auth code at all, and a deployed copy refuses to start until you set `Authentication:AllowAnonymous`.
 
 ## What's inside
 
