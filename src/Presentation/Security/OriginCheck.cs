@@ -3,13 +3,15 @@ namespace CleanModelContextProtocol.Presentation.Security;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 /// <summary>
 /// Checks the <c>Origin</c> header on requests to the MCP endpoint, as the MCP spec asks servers to, so a web page can't
 /// reach the server through DNS rebinding. A request without an <c>Origin</c>, such as one from a desktop client, is let
 /// through. A browser request must come from localhost or from an origin in <c>Mcp:AllowedOrigins</c>, or it gets a 403.
 /// </summary>
-public static class OriginCheck
+public static partial class OriginCheck
 {
     public const string SectionName = "Mcp:AllowedOrigins";
 
@@ -52,8 +54,12 @@ public static class OriginCheck
             context => context.Request.Path.StartsWithSegments(path),
             branch => branch.Use(async (context, next) =>
             {
-                if (!IsAllowed(context.Request.Headers.Origin, allowedOrigins))
+                string? origin = context.Request.Headers.Origin;
+
+                if (!IsAllowed(origin, allowedOrigins))
                 {
+                    // This runs before request logging, so without it a refused browser client leaves no trace.
+                    LogRefused(context.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(OriginCheck)), origin);
                     context.Response.StatusCode = StatusCodes.Status403Forbidden;
                     return;
                 }
@@ -61,4 +67,7 @@ public static class OriginCheck
                 await next(context);
             }));
     }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Refused a request to the MCP endpoint from origin {Origin}, which isn't localhost or in Mcp:AllowedOrigins")]
+    private static partial void LogRefused(ILogger logger, string? origin);
 }
