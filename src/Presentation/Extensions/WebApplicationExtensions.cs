@@ -9,6 +9,9 @@ using Microsoft.Extensions.Hosting;
 #if includeAuth
 using Presentation.Authentication;
 #endif
+#if includeRateLimiting
+using Presentation.RateLimiting;
+#endif
 using Presentation.Security;
 using Serilog;
 
@@ -46,6 +49,16 @@ public static class WebApplicationExtensions
 
         #endregion Logging
 
+#if includeRateLimiting
+        #region Rate Limiting
+
+        // After the error handlers, so a 429 gets the same body as any other error, and before authentication, so a
+        // client over its limit is turned away before its token is checked.
+        _ = app.UseRateLimiting(app.Configuration);
+
+        #endregion Rate Limiting
+
+#endif
 #if includeAuth
         #region Authentication
 

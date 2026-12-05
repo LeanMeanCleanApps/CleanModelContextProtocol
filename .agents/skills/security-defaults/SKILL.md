@@ -1,6 +1,6 @@
 ---
 name: security-defaults
-description: What this MCP server does to be safe by default - the startup guard for deployed environments, the security response headers, the Origin check on /mcp, and where the other protections live. Use when adding a response header, letting a browser client in with Mcp:AllowedOrigins, changing security middleware, or asked whether the app is safe to deploy.
+description: What this MCP server does to be safe by default - the startup guard for deployed environments, the security response headers, the Origin check on /mcp, optional rate limiting and where the other protections live. Use when adding a response header, turning on or tuning rate limiting, letting a browser client in with Mcp:AllowedOrigins, changing security middleware, or asked whether the app is safe to deploy.
 metadata:
   scope: presentation
 ---
@@ -16,6 +16,7 @@ The app ships safe by default, and each protection lives in one place in `src/Pr
 | Refuse to start deployed and open | `DeploymentGuard` | On; `Authentication:AllowAnonymous` opts out |
 | Security response headers | `SecurityHeaders` | Always on |
 | `Origin` check on `/mcp` | `OriginCheck` | No `Origin` or localhost only, plus `Mcp:AllowedOrigins` |
+| Rate limiting per client IP address | `RateLimiting/` | Only with `--include-rate-limiting`, and off until `RateLimiting:PermitLimit` is set |
 | HSTS and HTTPS redirection | Security region | HSTS outside local runs |
 | Compose ports on `127.0.0.1` | `docker-compose.yml` (`docker-and-compose`) | Always |
 
@@ -50,6 +51,24 @@ The MCP spec says a Streamable HTTP server must check the `Origin` header, so a 
 - Anything else, including `null`: 403 before authentication runs.
 
 To let a browser-based client on another host in, add its origin to `Mcp:AllowedOrigins` in settings. Don't widen `IsAllowed` itself, and don't set `AllowedHosts` to work around it. Unit tests for `IsAllowed` live in `tests/Presentation.Tests.Unit/Security/`, and `tests/Presentation.Tests.Integration/Security/OriginCheckTests.cs` sends real requests.
+
+## Rate limiting
+
+A solution created with `--include-rate-limiting` has a fixed window limiter in `src/Presentation/RateLimiting/`, wired in by `WebApplicationBuilderExtensions` and `WebApplicationExtensions`. It's the one protection outside `Security/`, because the whole folder is left out without the toggle. It stays off until `RateLimiting:PermitLimit` is above `0`:
+
+``` json
+"RateLimiting": {
+  "PermitLimit": 100,
+  "Window": "00:01:00"
+}
+```
+
+- Every request, so each MCP message a client posts to `/mcp`, counts against the caller's IP address. Past the limit the app answers `429 Too Many Requests` with a `Retry-After` header.
+- `/health` is never limited, so a busy client can't make the app look down to its host.
+- The limiter runs before authentication, so a flood of calls without a token is limited too.
+- Behind a reverse proxy or load balancer every request comes from the proxy's address, so all clients share one window. Set `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true` there, which makes the app read the client's address from the proxy's `X-Forwarded-For` header before any of its own middleware runs, or limit at the proxy instead.
+
+`tests/Presentation.Tests.Integration/RateLimiting/RateLimitingTests.cs` checks the 429, the health exemption and that nothing is limited by default. To try it by hand, set a `PermitLimit` of `2` and make three calls inside a minute: the third gets the 429.
 
 ## Steps
 
