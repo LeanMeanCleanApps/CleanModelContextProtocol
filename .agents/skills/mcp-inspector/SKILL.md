@@ -24,7 +24,7 @@ metadata:
 3. After changing a tool, check its description and every argument's description read well, the annotations are right, and a call returns the result model you expect.
 4. Try the failure paths too: an unknown id, a star rating of 6. The model should get a message it can act on.
 5. Find the tool call in the Aspire dashboard if something looks wrong: its trace shows the tool, the use case and each SQL command, and its logs sit beside it (`telemetry`).
-6. With authentication on, the Inspector needs a token from your authority. Leave `Authentication:Authority` empty for local checks.
+6. With authentication on, the Inspector needs a token. For local checks, run `dotnet user-jwts create --project src/Presentation` and paste the token under **Authentication**, **Bearer Token** (`optional-token-auth`), or leave `Authentication:Authority` empty.
 
 ## Chat demo
 

@@ -124,25 +124,36 @@ public static class WebApplicationBuilderExtensions
 
         if (authentication.Enabled)
         {
-            _ = builder.Services
+            var authenticationBuilder = builder.Services
                 .AddAuthentication(options =>
                 {
                     options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-                    options.DefaultChallengeScheme = McpAuthenticationDefaults.AuthenticationScheme;
+
+                    // With an authority, a 401 tells the client where to sign in. Development tokens have nowhere to send it.
+                    options.DefaultChallengeScheme = authentication.HasAuthority
+                        ? McpAuthenticationDefaults.AuthenticationScheme
+                        : JwtBearerDefaults.AuthenticationScheme;
                 })
                 .AddJwtBearer(options =>
                 {
-                    options.Authority = authentication.Authority;
+                    // With dotnet user-jwts set up, there's no authority to ask: the tool has put the issuer, audiences
+                    // and signing key in the settings, and the handler reads them from Authentication:Schemes:Bearer.
+                    options.Authority = authentication.HasAuthority ? authentication.Authority : null;
                     options.Audience = authentication.Audience;
                     options.MapInboundClaims = false;
-                })
-                .AddMcp(options => options.ResourceMetadata = new()
+                });
+
+            if (authentication.HasAuthority)
+            {
+                _ = authenticationBuilder.AddMcp(options => options.ResourceMetadata = new()
                 {
                     Resource = authentication.Audience,
                     AuthorizationServers = [authentication.Authority!],
                     ScopesSupported = authentication.Scopes,
                     ResourceName = "Clean Model Context Protocol"
                 });
+            }
+
             _ = builder.Services.AddAuthorization();
         }
         else
