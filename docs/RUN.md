@@ -95,7 +95,7 @@ With an authority set, every call needs a token from it. To try the app on your 
 dotnet user-jwts create --project src/Presentation
 ```
 
-It prints a token, adds a `UserSecretsId` to the project, keeps the signing key in your user secrets and writes the issuer and audiences into `appsettings.Development.json`. From then on a `dotnet run` accepts its tokens instead of your authority's. Nothing changes anywhere else, because user secrets and that file only load in `Development`.
+It prints a token, adds a `UserSecretsId` to the project, keeps the signing key in your user secrets and writes the issuer and audiences into `appsettings.Development.json`. From then on a `dotnet run` accepts its tokens instead of your authority's. Nothing changes anywhere else: user secrets and that file only load in `Development`, and the app refuses to start with development tokens set up in any other environment. If you commit the file, everyone's `dotnet run` switches to development tokens, and each person makes their own with the same command.
 
 In the MCP Inspector, put the token in **Authentication**, under **Bearer Token**, before you connect. Run `dotnet user-jwts create` again for a fresh token, and `dotnet user-jwts clear --project src/Presentation` and delete the `Authentication` block from `appsettings.Development.json` to go back to your authority.
 
@@ -106,7 +106,7 @@ The app redirects HTTP to HTTPS whenever it has an HTTPS port, which is why `dot
 
 ## Browser origins
 
-Browsers send an `Origin` header, and the MCP spec asks servers to check it so a web page can't reach a local server by DNS rebinding. Requests to `/mcp` with no `Origin`, as desktop clients send them, or from `localhost` on any port go through. Anything else gets a 403. To let a browser-based client on another host call the server, add its origin to `Mcp:AllowedOrigins`, for example `Mcp__AllowedOrigins__0=https://chat.example.com`.
+Browsers send an `Origin` header, and the MCP spec asks servers to check it so a web page can't reach a local server by DNS rebinding. Requests to `/mcp` with no `Origin`, as desktop clients send them, or from `localhost` on any port go through. Anything else gets a 403. To let a web page on another host call the server, add its origin to `Mcp:AllowedOrigins`, for example `Mcp__AllowedOrigins__0=https://chat.example.com`. A page on a different origin from the server also needs a CORS policy, which the template leaves to you. A refused origin is logged as a warning, so it's easy to see which one to add.
 
 <!--#if (includeRateLimiting) -->
 ## Rate limiting

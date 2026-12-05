@@ -52,8 +52,7 @@ public static class WebApplicationExtensions
 #if includeRateLimiting
         #region Rate Limiting
 
-        // After the error handlers, so a 429 gets the same body as any other error, and before authentication, so a
-        // client over its limit is turned away before its token is checked.
+        // Before authentication, so a client over its limit is turned away before its token is checked.
         _ = app.UseRateLimiting(app.Configuration);
 
         #endregion Rate Limiting
