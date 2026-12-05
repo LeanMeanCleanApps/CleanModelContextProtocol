@@ -24,6 +24,7 @@ using Presentation.Authentication;
 #endif
 using Presentation.Completions;
 using Presentation.Errors;
+using Presentation.Security;
 using Presentation.Serialization;
 using Presentation.Telemetry;
 using Presentation.Tools;
@@ -34,6 +35,9 @@ public static class WebApplicationBuilderExtensions
 {
     public static WebApplicationBuilder ConfigureApplicationBuilder(this WebApplicationBuilder builder)
     {
+        // Before anything else, so a deployed copy with no authentication never gets as far as listening.
+        DeploymentGuard.EnsureSafeToStart(builder.Environment, builder.Configuration);
+
         #region Telemetry
 
         var assembly = typeof(WebApplicationBuilderExtensions).Assembly;
