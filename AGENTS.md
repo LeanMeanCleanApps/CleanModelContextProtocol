@@ -130,6 +130,7 @@ These are for this MCP server's presentation layer. The other templates have the
 | `api-conventions` | Name a tool, set its annotations, shape a result or change an error message |
 | `json-serialization` | Add a result model or change how JSON looks |
 | `presentation-integration-tests` | Write a test that talks to the server through an MCP client |
+| `security-defaults` | Add a response header or other protection, or check what the app does to stay safe |
 | `mcp-inspector` | Try the server by hand as a client sees it |
 <!--#if (false) -->
 

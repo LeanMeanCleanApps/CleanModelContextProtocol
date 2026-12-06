@@ -31,8 +31,9 @@ cd WorksOnMyMachine.Movies
 | `--name`<br>`-n` | The folder's name | Names the solution and its root namespace |
 | `--authorName`<br>`-an` | `Stephen Walsh` | Puts your name on the assembly instead of ours |
 | `--include-auth` | Off | Adds OAuth for MCP clients. Leave it out and the server has no auth code at all |
+| `--include-rate-limiting` | Off | Adds the built-in rate limiter, a fixed window per client IP address, switched on by `RateLimiting:PermitLimit` |
 | `--authority`<br>`-iss` | Empty | Your OAuth authorization server. Required with `--include-auth` |
-| `--audience`<br>`-aud` | Empty | The audience tokens must be issued for, usually the server's own URL. Only used with `--include-auth` |
+| `--audience`<br>`-aud` | Empty | The audience tokens must be issued for, usually the server's own URL. Required with `--include-auth` |
 | `--no-restore` | Off | Skips the package restore that normally runs once the solution is created |
 
 Rather click than type? Visual Studio and Rider show the same options in their new project dialogs. They always show the authority and audience fields, but only use them when **Include authentication** is ticked. In the terminal, `dotnet new cleanmodelcontextprotocol --help` lists them all.
@@ -93,7 +94,7 @@ There are six tools shaped around jobs rather than tables: `movies_search`, `mov
 
 No Docker? `dotnet run --project src/Presentation` works too. Every other way to run it, from plain `docker run` to stamping a version into the image, is in [docs/RUN.md](docs/RUN.md).
 
-The server is open unless you ask for authentication. Create the solution with `--include-auth --authority https://login.example.com --audience https://mcp.example.com` and `/mcp` asks for a bearer token, and the server publishes [protected resource metadata](https://modelcontextprotocol.io/specification/latest/basic/authorization) so MCP clients can find your authorization server and sign in by themselves. Leave `--include-auth` out and there's no authentication code in the solution at all, so there's nothing to leave switched off by accident. [Securing the server](https://leanmeanclean.dev/mcp/guides/secure-the-server/) has the details, including how to add it later.
+On your machine the server is open unless you ask for authentication. Deployed anywhere else without it, the server refuses to start until you set `Authentication:AllowAnonymous`, so nobody ships an open server by accident. Create the solution with `--include-auth --authority https://login.example.com --audience https://mcp.example.com` and `/mcp` asks for a bearer token, and the server publishes [protected resource metadata](https://modelcontextprotocol.io/specification/latest/basic/authorization) so MCP clients can find your authorization server and sign in by themselves. Leave `--include-auth` out and there's no authentication code in the solution at all, so there's nothing to leave switched off by accident. [Securing the server](https://leanmeanclean.dev/mcp/guides/secure-the-server/) has the details, including how to add it later.
 
 ## What's inside
 

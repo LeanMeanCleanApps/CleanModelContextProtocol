@@ -9,6 +9,10 @@ using Microsoft.Extensions.Hosting;
 #if includeAuth
 using Presentation.Authentication;
 #endif
+#if includeRateLimiting
+using Presentation.RateLimiting;
+#endif
+using Presentation.Security;
 using Serilog;
 
 [ExcludeFromCodeCoverage]
@@ -24,8 +28,13 @@ public static class WebApplicationExtensions
 
         #region Security
 
-        // HSTS tells browsers to only use HTTPS from then on, so it's left off for local runs.
-        if (!app.Environment.IsDevelopment() && !app.Environment.IsEnvironment("local"))
+        _ = app.UseSecurityHeaders();
+
+        // Browsers send an Origin; the MCP spec asks servers to refuse ones they don't expect.
+        _ = app.UseOriginCheck("/mcp", app.Configuration);
+
+        // HSTS tells browsers to only use HTTPS from then on, so it's left off in Development.
+        if (!app.Environment.IsDevelopment())
         {
             _ = app.UseHsts();
         }
@@ -40,6 +49,15 @@ public static class WebApplicationExtensions
 
         #endregion Logging
 
+#if includeRateLimiting
+        #region Rate Limiting
+
+        // Before authentication, so a client over its limit is turned away before its token is checked.
+        _ = app.UseRateLimiting(app.Configuration);
+
+        #endregion Rate Limiting
+
+#endif
 #if includeAuth
         #region Authentication
 

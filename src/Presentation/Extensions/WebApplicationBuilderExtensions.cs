@@ -1,7 +1,6 @@
 namespace CleanModelContextProtocol.Presentation.Extensions;
 
 using System.Diagnostics.CodeAnalysis;
-using System.Reflection;
 using Application;
 using Application.Common.Telemetry;
 using Application.Versions.Entities;
@@ -25,6 +24,10 @@ using Presentation.Authentication;
 #endif
 using Presentation.Completions;
 using Presentation.Errors;
+#if includeRateLimiting
+using Presentation.RateLimiting;
+#endif
+using Presentation.Security;
 using Presentation.Serialization;
 using Presentation.Telemetry;
 using Presentation.Tools;
@@ -35,10 +38,14 @@ public static class WebApplicationBuilderExtensions
 {
     public static WebApplicationBuilder ConfigureApplicationBuilder(this WebApplicationBuilder builder)
     {
+        // Before anything else, so a deployed copy with no authentication never gets as far as listening.
+        DeploymentGuard.EnsureSafeToStart(builder.Environment, builder.Configuration);
+
         #region Telemetry
 
         var assembly = typeof(WebApplicationBuilderExtensions).Assembly;
-        var telemetry = TelemetrySettings.FromConfiguration(builder.Configuration, builder.Environment.EnvironmentName, assembly);
+        var version = VersionInfo.FromAssembly(assembly);
+        var telemetry = TelemetrySettings.FromConfiguration(builder.Configuration, builder.Environment.EnvironmentName, version);
 
         var openTelemetry = builder.Services.AddOpenTelemetry()
             .ConfigureResource(resource => resource.AddAttributes(telemetry.ResourceAttributes))
@@ -83,10 +90,10 @@ public static class WebApplicationBuilderExtensions
             _ = loggerConfiguration.ReadFrom.Configuration(configuration)
                 .Enrich.WithProperty(
                     "AssemblyVersion",
-                    assembly.GetCustomAttribute<AssemblyFileVersionAttribute>()?.Version)
+                    version.FileVersion)
                 .Enrich.WithProperty(
                     "AssemblyInformationalVersion",
-                    assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion);
+                    version.InformationalVersion);
 
             // Logs leave over OTLP too, carrying the trace and span IDs of whatever was running when they were written.
             if (telemetry.Enabled)
@@ -103,12 +110,20 @@ public static class WebApplicationBuilderExtensions
 
         #endregion Logging
 
+#if includeRateLimiting
+        #region Rate Limiting
+
+        _ = builder.Services.AddRateLimiting(builder.Configuration);
+
+        #endregion Rate Limiting
+
+#endif
         #region Project Dependencies
 
         _ = builder.Services.AddMediator(options => options.ServiceLifetime = ServiceLifetime.Scoped);
         _ = builder.Services.AddInfrastructure(builder.Configuration.GetConnectionString("MovieReviews"));
         _ = builder.Services.AddApplication();
-        _ = builder.Services.AddSingleton(VersionInfo.FromAssembly(typeof(WebApplicationBuilderExtensions).Assembly));
+        _ = builder.Services.AddSingleton(version);
         _ = builder.Services.AddHealthChecks().AddInfrastructureHealthChecks("ready");
 
         #endregion Project Dependencies
@@ -120,25 +135,36 @@ public static class WebApplicationBuilderExtensions
 
         if (authentication.Enabled)
         {
-            _ = builder.Services
+            var authenticationBuilder = builder.Services
                 .AddAuthentication(options =>
                 {
                     options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-                    options.DefaultChallengeScheme = McpAuthenticationDefaults.AuthenticationScheme;
+
+                    // With an authority, a 401 tells the client where to sign in. Development tokens have nowhere to send it.
+                    options.DefaultChallengeScheme = authentication.HasAuthority
+                        ? McpAuthenticationDefaults.AuthenticationScheme
+                        : JwtBearerDefaults.AuthenticationScheme;
                 })
                 .AddJwtBearer(options =>
                 {
-                    options.Authority = authentication.Authority;
+                    // With dotnet user-jwts set up, there's no authority to ask: the tool has put the issuer, audiences
+                    // and signing key in the settings, and the handler reads them from Authentication:Schemes:Bearer.
+                    options.Authority = authentication.HasAuthority ? authentication.Authority : null;
                     options.Audience = authentication.Audience;
                     options.MapInboundClaims = false;
-                })
-                .AddMcp(options => options.ResourceMetadata = new()
+                });
+
+            if (authentication.HasAuthority)
+            {
+                _ = authenticationBuilder.AddMcp(options => options.ResourceMetadata = new()
                 {
                     Resource = authentication.Audience,
                     AuthorizationServers = [authentication.Authority!],
                     ScopesSupported = authentication.Scopes,
                     ResourceName = "Clean Model Context Protocol"
                 });
+            }
+
             _ = builder.Services.AddAuthorization();
         }
         else
@@ -161,7 +187,7 @@ public static class WebApplicationBuilderExtensions
                     Name = "clean-model-context-protocol",
                     Title = "Clean Model Context Protocol",
                     Description = "Movies, the authors who review them, and their star ratings, served by a Clean Architecture .NET MCP server.",
-                    Version = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? string.Empty,
+                    Version = version.InformationalVersion,
                     // The docs site and a pinned brand release, not this repository: dotnet new renames the
                     // template's name wherever it appears, so repository links break in a new solution.
                     WebsiteUrl = "https://leanmeanclean.dev/mcp/",
