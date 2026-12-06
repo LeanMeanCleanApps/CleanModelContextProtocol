@@ -34,7 +34,7 @@ cd WorksOnMyMachine.Movies
 | `--include-auth` | | Off | Adds OAuth for MCP clients. Leave it out and the server has no auth code at all |
 | `--include-rate-limiting` | | Off | Adds the built-in rate limiter, a fixed window per client IP address, switched on by `RateLimiting:PermitLimit` |
 | `--authority` | `-iss` | Empty | Your OAuth authorization server. Required with `--include-auth` |
-| `--audience` | `-aud` | Empty | The audience tokens must be issued for, usually the server's own URL. Only used with `--include-auth` |
+| `--audience` | `-aud` | Empty | The audience tokens must be issued for, usually the server's own URL. Required with `--include-auth` |
 | `--no-restore` | | Off | Skips the package restore that normally runs once the solution is created |
 
 Rather click than type? Visual Studio and Rider show the same options in their new project dialogs. They always show the authority and audience fields, but only use them when **Include authentication** is ticked. In the terminal, `dotnet new cleanmodelcontextprotocol --help` lists them all.
@@ -51,7 +51,7 @@ dotnet test
 
 Then open the [MCP Inspector](https://github.com/modelcontextprotocol/inspector) at <http://localhost:7325>. It's already pointed at the server at <http://localhost:7320/mcp>, so flip the switch to connect and open **Tools**.
 
-On your machine the server is open unless you create it with `--include-auth --authority` (and usually `--audience`), and then `/mcp` asks for a bearer token and publishes protected resource metadata so clients can sign in. Leave `--include-auth` out and there's no auth code at all, and a deployed copy refuses to start until you set `Authentication:AllowAnonymous`.
+On your machine the server is open unless you create it with `--include-auth`, `--authority` and `--audience`, and then `/mcp` asks for a bearer token and publishes protected resource metadata so clients can sign in. Leave `--include-auth` out and there's no auth code at all, and a deployed copy refuses to start until you set `Authentication:AllowAnonymous`.
 
 ## What's inside
 
