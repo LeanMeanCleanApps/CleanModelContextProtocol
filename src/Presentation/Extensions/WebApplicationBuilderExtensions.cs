@@ -165,13 +165,19 @@ public static class WebApplicationBuilderExtensions
                 });
             }
 
-            _ = builder.Services.AddAuthorization();
+            _ = builder.Services.AddAuthorizationBuilder()
+                .AddPolicy(AuthorizationPolicies.WriteReviews, policy => policy
+                    .RequireAuthenticatedUser()
+                    .RequireAssertion(context => context.User.HasScope(AuthorizationPolicies.WriteReviews)));
         }
         else
         {
             // The MCP endpoint always asks for authorization, so without an authority every request is let through.
+            var open = new AuthorizationPolicyBuilder().RequireAssertion(_ => true).Build();
+
             _ = builder.Services.AddAuthorizationBuilder()
-                .SetDefaultPolicy(new AuthorizationPolicyBuilder().RequireAssertion(_ => true).Build());
+                .SetDefaultPolicy(open)
+                .AddPolicy(AuthorizationPolicies.WriteReviews, open);
         }
 
         #endregion Authentication
@@ -214,6 +220,10 @@ public static class WebApplicationBuilderExtensions
                     """;
             })
             .WithHttpTransport(options => options.Stateless = true)
+#if includeAuth
+            // Makes [Authorize] on a tool count: a caller who doesn't pass its policy can't list the tool or call it.
+            .AddAuthorizationFilters()
+#endif
             .WithToolsFromAssembly(serializerOptions: McpSerializer.Options)
             .WithResourcesFromAssembly()
             .WithPromptsFromAssembly(serializerOptions: McpSerializer.Options)

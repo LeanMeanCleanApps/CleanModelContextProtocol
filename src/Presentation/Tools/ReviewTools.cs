@@ -1,7 +1,13 @@
 namespace CleanModelContextProtocol.Presentation.Tools;
 
 using Mediator;
+#if includeAuth
+using Microsoft.AspNetCore.Authorization;
+#endif
 using ModelContextProtocol.Server;
+#if includeAuth
+using Presentation.Authentication;
+#endif
 using Presentation.Models;
 using Commands = Application.Reviews.Commands;
 using Queries = Application.Reviews.Queries;
@@ -65,6 +71,9 @@ public static partial class ReviewTools
     /// <param name="authorId">The id of the author writing the review, needed to create a review. Use authors_search to find it.</param>
     /// <param name="reviewId">The id of an existing review to change. Leave empty to create a new review.</param>
     /// <param name="text">What the author has to say about the movie, up to 1000 characters. Leave empty when changing a review to keep its text.</param>
+#if includeAuth
+    [Authorize(Policy = AuthorizationPolicies.WriteReviews)]
+#endif
     [McpServerTool(Name = "reviews_write", Title = "Write review", ReadOnly = false, Destructive = true, Idempotent = false, OpenWorld = false, UseStructuredContent = true, IconSource = ItemIcons.Review)]
     public static async partial Task<ReviewResult> WriteReview(
         ISender sender,
@@ -100,6 +109,9 @@ public static partial class ReviewTools
 
     /// <summary>Permanently delete a review. This can't be undone, so confirm with the user first.</summary>
     /// <param name="reviewId">The id of the review to delete. Use reviews_list to find it.</param>
+#if includeAuth
+    [Authorize(Policy = AuthorizationPolicies.WriteReviews)]
+#endif
     [McpServerTool(Name = "reviews_delete", Title = "Delete review", ReadOnly = false, Destructive = true, Idempotent = true, OpenWorld = false, UseStructuredContent = true, IconSource = ItemIcons.Review)]
     public static async partial Task<DeletedReview> DeleteReview(
         ISender sender,
