@@ -71,7 +71,7 @@ public class PromptTests : BaseToolTests
         var embedded = result.Messages[1].Content.ShouldBeOfType<EmbeddedResourceBlock>().Resource.ShouldBeOfType<TextResourceContents>();
 
         embedded.Uri.ShouldBe($"authors://{author.Id}");
-        embedded.Text.Deserialize<AuthorResult>().Reviews.ShouldNotBeNull();
+        _ = embedded.Text.Deserialize<AuthorResult>().Reviews.ShouldNotBeNull();
     }
 
     [Fact]

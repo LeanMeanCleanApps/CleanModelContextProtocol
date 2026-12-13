@@ -23,7 +23,7 @@ public class ReviewToolTests : BaseToolTests
         // Assert
         page.TotalCount.ShouldBe(150);
         page.Items.Count.ShouldBe(10);
-        page.NextOffset.ShouldNotBeNull();
+        _ = page.NextOffset.ShouldNotBeNull();
 
         foreach (var review in page.Items)
         {

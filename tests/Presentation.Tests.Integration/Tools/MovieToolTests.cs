@@ -143,7 +143,7 @@ public class MovieToolTests : BaseToolTests
             review.Stars.ShouldBeInRange(1, 5);
             review.MovieId.ShouldBe(movie.Id);
             review.MovieTitle.ShouldBe(movie.Title);
-            review.AuthorId.ShouldNotBeNull();
+            _ = review.AuthorId.ShouldNotBeNull();
             review.AuthorName.ShouldNotBeNullOrWhiteSpace();
         }
     }
