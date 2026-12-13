@@ -230,11 +230,11 @@ public static class WebApplicationBuilderExtensions
             .WithCompleteHandler(CompletionHandler.Handle)
             .WithRequestFilters(filters =>
             {
-                filters.AddListToolsFilter(PortableSchemaFilter.Filter);
-                filters.AddCallToolFilter(ToolErrorFilter.Filter);
-                filters.AddCallToolFilter(ResourceLinkFilter.Filter);
-                filters.AddReadResourceFilter(ProtocolErrorFilter.Filter);
-                filters.AddGetPromptFilter(ProtocolErrorFilter.Filter);
+                _ = filters.AddListToolsFilter(PortableSchemaFilter.Filter);
+                _ = filters.AddCallToolFilter(ToolErrorFilter.Filter);
+                _ = filters.AddCallToolFilter(ResourceLinkFilter.Filter);
+                _ = filters.AddReadResourceFilter(ProtocolErrorFilter.Filter);
+                _ = filters.AddGetPromptFilter(ProtocolErrorFilter.Filter);
             });
 
         #endregion Model Context Protocol
