@@ -1,6 +1,6 @@
 ---
 name: expose-a-use-case
-description: How to put an Application use case on the MCP server as a tool, resource or prompt - partial static methods with McpServer attributes, XML comments that become the descriptions, result models, completions and tests. Use when adding or changing a tool, resource or prompt on this MCP server.
+description: "Use when adding or changing a tool, resource or prompt: putting a use case on this MCP server with descriptions and result models."
 metadata:
   scope: presentation
 ---

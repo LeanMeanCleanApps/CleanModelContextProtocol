@@ -1,6 +1,6 @@
 ---
 name: presentation-integration-tests
-description: How this MCP server is tested end to end - the ModelContextProtocolApplication host, BaseToolTests with a real MCP client over HTTP, calling tools, reading resources and getting prompts, asserting error results and protocol errors, and testing with authentication on. Use when writing or fixing a test in tests/Presentation.Tests.Integration.
+description: "Use whenever a tool, resource or prompt is added or changed: end-to-end tests through a real MCP client."
 metadata:
   scope: presentation
 ---
