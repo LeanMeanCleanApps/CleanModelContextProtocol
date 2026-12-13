@@ -35,24 +35,15 @@ The SDK finds every class in the assembly (`WithToolsFromAssembly`, `WithResourc
 
 ## Example
 
-```csharp
-// src/Presentation/Tools/MovieTools.cs
-/// <summary>Get one movie with its review count, average stars and every review, including each author's name.</summary>
-/// <param name="movieId">The movie's id (a GUID). Use movies_search to find it.</param>
-[McpServerTool(Name = "movies_get", Title = "Get movie", ReadOnly = true, Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
-public static async partial Task<MovieResult> GetMovie(
-    ISender sender,
-    Guid movieId,
-    CancellationToken cancellationToken)
-{
-    var movie = await sender.Send(new Queries.GetMovieById.GetMovieByIdQuery
-    {
-        Id = movieId
-    }, cancellationToken);
+Pattern first: a tool is a static method with `[McpServerTool]` (snake_case name, title and annotations), an XML `<summary>` and `<param>` for every argument, and a body that sends one command or query and maps the result. It has no logic of its own.
 
-    return movie.ToResult(includeReviews: true);
-}
-```
+The paths below are in the sample movies, authors and reviews. Once you've replaced those with your own, copy the nearest file of yours that does the same job.
+
+| What | Where |
+| --- | --- |
+| A read-only tool | `GetMovie` (`movies_get`) in `src/Presentation/Tools/MovieTools.cs` |
+| Tools that change data | `src/Presentation/Tools/ReviewTools.cs` |
+| Resources and prompts | `src/Presentation/Resources` and `src/Presentation/Prompts` |
 
 ## Don't
 

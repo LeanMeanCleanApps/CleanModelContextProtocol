@@ -31,31 +31,15 @@ Results are read with `Deserialize<T>()`, which uses the server's own `McpSerial
 
 ## Example
 
-```csharp
-// tests/Presentation.Tests.Integration/Tools/BaseToolTests.cs
-protected async Task<T> CallAsync<T>(string name, Dictionary<string, object?>? arguments = null)
-{
-    var result = await this.Client.CallToolAsync(name, arguments);
+Pattern first: each test talks to the server through a real MCP client, calls a tool, resource or prompt, and checks the result or the protocol error.
 
-    result.IsError.ShouldNotBe(true, result.Content.OfType<TextContentBlock>().FirstOrDefault()?.Text);
+The paths below are in the sample movies, authors and reviews. Once you've replaced those with your own, copy the nearest file of yours that does the same job.
 
-    return result.Content.OfType<TextContentBlock>().First().Text.Deserialize<T>();
-}
-```
-
-```csharp
-// tests/Presentation.Tests.Integration/Resources/ResourceTests.cs
-[Fact]
-public async Task ReadMovie_WithUnknownId_ShouldThrow_ResourceNotFound()
-{
-    // Act
-    var exception = await Should.ThrowAsync<McpProtocolException>(() => this.Client.ReadResourceAsync($"movies://{Guid.NewGuid()}").AsTask());
-
-    // Assert
-    exception.ErrorCode.ShouldBe(McpErrorCode.ResourceNotFound);
-    exception.Message.ShouldContain("The Movie with the supplied id was not found.");
-}
-```
+| What | Where |
+| --- | --- |
+| Calling a tool and reading its result | `CallAsync` in `tests/Presentation.Tests.Integration/Tools/BaseToolTests.cs`, used by every test in `tests/Presentation.Tests.Integration/Tools` |
+| A protocol error for an unknown id | `ReadMovie_WithUnknownId_ShouldThrow_ResourceNotFound` in `tests/Presentation.Tests.Integration/Resources/ResourceTests.cs` |
+| Tests with tokens (only with `--include-auth`) | `tests/Presentation.Tests.Integration/Authentication/AuthenticationTests.cs` |
 
 ## Don't
 
