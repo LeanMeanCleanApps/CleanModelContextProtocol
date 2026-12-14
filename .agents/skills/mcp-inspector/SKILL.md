@@ -1,6 +1,6 @@
 ---
 name: mcp-inspector
-description: How to try the MCP server by hand with the official MCP Inspector that docker compose starts beside it - where it runs, how it connects, and what to check before calling a tool, resource or prompt change done. Use when you want to see tools, resources or prompts as a client sees them, or debug what the model receives.
+description: "Use when trying the MCP server by hand in the MCP Inspector, before calling a tool, resource or prompt change done."
 metadata:
   scope: presentation
 ---

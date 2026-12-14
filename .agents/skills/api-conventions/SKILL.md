@@ -1,6 +1,6 @@
 ---
 name: api-conventions
-description: How this MCP server's tools, resources and prompts are named and shaped - snake_case noun_verb tool names, titles and annotations, structured results with nextOffset paging, error results versus protocol errors, and keeping the server instructions current. Use when naming or changing a tool, resource or prompt, deciding what a tool returns, or changing how errors reach the model.
+description: "Use when naming a tool, setting its annotations, shaping a result, or choosing between an error result and a protocol error."
 metadata:
   scope: presentation
 ---

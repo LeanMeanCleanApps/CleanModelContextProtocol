@@ -1,6 +1,6 @@
 ---
 name: json-serialization
-description: How this MCP server reads tool arguments and writes results with System.Text.Json - McpSerializer.Options built on the SDK defaults, the source-generated AppJsonSerializerContext and which types it lists, and how tests use the same options. Use when adding a result model, changing how JSON looks, or when a value serialises differently than expected.
+description: "Use when adding a result model or changing how arguments and results are serialised: McpSerializer.Options and the JSON context."
 metadata:
   scope: presentation
 ---

@@ -1,6 +1,6 @@
 ---
 name: security-defaults
-description: What this MCP server does to be safe by default - the startup guard for deployed environments, the security response headers, the Origin check on /mcp, optional rate limiting and where the other protections live. Use when adding a response header, turning on or tuning rate limiting, letting a browser client in with Mcp:AllowedOrigins, changing security middleware, or asked whether the app is safe to deploy.
+description: "Use when adding a response header, rate limiting or Origin rule, or checking what this MCP server does to stay safe."
 metadata:
   scope: presentation
 ---
