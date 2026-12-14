@@ -24,7 +24,7 @@ Results are read with `Deserialize<T>()`, which uses the server's own `McpSerial
 
 1. Tool, resource and prompt tests inherit `BaseToolTests`. Put them in `Tools/`, `Resources/` or `Prompts/`.
 2. Find the rows you need through the server (search, then pick one with the property you need), not by hard-coded ids. Sample data ids are random.
-3. For each tool, test the success paths and each error result, asserting the message the model will read (`test-design`).
+3. For each tool, test the success paths and each error result, asserting the message the model will read (`testing`).
 4. For resources and prompts, assert the `McpProtocolException.ErrorCode` (`ResourceNotFound`, `InvalidParams`) and its message.
 5. A tool's name, title and annotations are checked in `ToolListTests`; add a row for a new tool.
 6. In a solution with authentication, tests that need it create their own `ModelContextProtocolApplication` with `Authentication:*` settings and a test signing key, and use a plain `HttpClient` or a client with a bearer token. See `Authentication/AuthenticationTests.cs`.

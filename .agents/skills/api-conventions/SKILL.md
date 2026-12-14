@@ -29,7 +29,7 @@ Errors reach the model in two ways, both from `src/Presentation/Errors/`:
 | Tools | `ToolErrorFilter` | A normal result with `IsError = true` and a message the model can act on: `Validation Failed: ...` or `Not Found: ...`, ending with what to do next |
 | Resources and prompts | `ProtocolErrorFilter` | An `McpProtocolException`: `ResourceNotFound` for not found, `InvalidParams` for validation |
 
-Anything else is unexpected. `ToolErrorFilter` logs it as `Error` and returns `Error: An error occurred while processing your request.`, because the model only sees a tool error and nothing else would log it. `ProtocolErrorFilter` lets it through, and the MCP SDK logs it and sends an internal error (`serilog`).
+Anything else is unexpected. `ToolErrorFilter` logs it as `Error` and returns `Error: An error occurred while processing your request.`, because the model only sees a tool error and nothing else would log it. `ProtocolErrorFilter` lets it through, and the MCP SDK logs it and sends an internal error (`logging-and-telemetry`).
 
 `ServerInstructions` in `WebApplicationBuilderExtensions` is the model's first read. It names the tools, how they connect and the rules (paging with `nextOffset`, confirm before deleting).
 
@@ -40,7 +40,7 @@ Anything else is unexpected. `ToolErrorFilter` logs it as `Error` and returns `E
 3. Return the smallest useful result. Expensive detail is opt-in (`includeReviews`).
 4. Write descriptions that steer: name the tool to call first, and warn when a call can't be undone or shouldn't be retried.
 5. When a tool, resource or prompt is added, renamed or changes behaviour, update `ServerInstructions` in the same change.
-6. Test the annotations in `ToolListTests` and each error message in the tool's integration tests (`test-design`).
+6. Test the annotations in `ToolListTests` and each error message in the tool's integration tests (`testing`).
 
 ## Resource links
 
